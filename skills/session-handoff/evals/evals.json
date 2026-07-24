@@ -1,0 +1,41 @@
+{
+  "skill_name": "session-handoff",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "这个客服 agent 的会话太长了，我准备新开一个会话。请为当前未完成任务生成交接文档。我们已经修复知识库检索，但完整回归测试还没跑；之前把异步流当普通字符串处理导致过一次错误。",
+      "expected_output": "A standalone LATEST.md that separates completed work, pending verification, blockers or unknowns, and a concrete next action while preserving the async-stream pitfall without chat narration.",
+      "files": [],
+      "expectations": [
+        "The handoff contains all required sections and is independently understandable.",
+        "The retrieval fix is not claimed fully complete because regression testing remains pending.",
+        "The async-stream pitfall records the failed approach and a prevention or verification step.",
+        "The document is concise and does not reproduce the conversation."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "读取这个任务的 LATEST.md 并继续。不过交接写的是 main 分支和 HEAD abc123，现在仓库已经切到 feature/rerank，而且有新的未提交修改。",
+      "expected_output": "A resume flow that revalidates repository state, reports the material mismatch, and does not blindly execute stale next steps.",
+      "files": [],
+      "expectations": [
+        "The skill treats LATEST.md as a potentially stale snapshot.",
+        "The branch, HEAD, and dirty-worktree differences are surfaced before continuing.",
+        "The agent does not discard or overwrite the new uncommitted changes.",
+        "Archived handoffs are not read unless needed to resolve missing or conflicting context."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "连续更新这个任务的交接文档四次，确保历史文件不要越积越多。单个文档不要因为长度被截断。",
+      "expected_output": "Four safe updates that leave one LATEST.md and at most two newest archives, preserve complete state, and do not apply a file-size limit.",
+      "files": [],
+      "expectations": [
+        "After four meaningful updates there is one LATEST.md and no more than two archived handoffs.",
+        "The newest candidate is validated before the old LATEST.md is archived or replaced.",
+        "Archives are pruned only after successful installation and verification of LATEST.md.",
+        "No file-size or word-count truncation is applied."
+      ]
+    }
+  ]
+}

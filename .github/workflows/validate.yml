@@ -1,0 +1,33 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate repository
+        run: python scripts/validate.py
+      - name: PowerShell installer smoke test
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/install.ps1 -CodexHome "$env:RUNNER_TEMP/codex-home"
+          ./scripts/install.ps1 -CodexHome "$env:RUNNER_TEMP/codex-home" -Check
+          ./scripts/install.ps1 -CodexHome "$env:RUNNER_TEMP/codex-home" -Uninstall
+      - name: Bash installer smoke test
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          bash scripts/install.sh "$RUNNER_TEMP/codex-home"
+          bash scripts/install.sh "$RUNNER_TEMP/codex-home" --check
+          bash scripts/install.sh "$RUNNER_TEMP/codex-home" --uninstall
